@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyBuddy – AI Student Assistant</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2033;--mute:#6a7090;--line:#e3e6f0;--brand:#5b5bd6;--brand2:#e8e8fb;--ok:#1f9d63;--okbg:#e4f6ec;--bad:#d64545;--badbg:#fbe9e9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13151f;--card:#1c1f2e;--ink:#eceefa;--mute:#9aa0c0;--line:#2c3045;--brand:#8b8bf5;--brand2:#2a2c4d;--ok:#4cc58a;--okbg:#17332a;--bad:#f07272;--badbg:#3a2125;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13151f;--card:#1c1f2e;--ink:#eceefa;--mute:#9aa0c0;--line:#2c3045;--brand:#8b8bf5;--brand2:#2a2c4d;--ok:#4cc58a;--okbg:#17332a;--bad:#f07272;--badbg:#3a2125;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{font-size:22px}header h1{font-size:18px;margin:0}header small{color:var(--mute);margin-left:auto}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;width:100%;margin:0;padding:16px;flex:1;min-height:0}
+.wrap>aside{overflow-y:auto;min-height:0}.wrap>main{display:flex;flex-direction:column;min-height:0}
+@media(max-width:780px){body{height:auto;overflow:auto}.wrap{grid-template-columns:1fr;flex:none}.wrap>aside{max-height:none}.chat{min-height:55vh}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:15px;margin:0 0 10px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mute);cursor:pointer;transition:.15s}
+.drop.over,.drop:hover{border-color:var(--brand);background:var(--brand2);color:var(--ink)}
+.mat{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.mat span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.tabs{flex:none;display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pane{display:none}.pane.on{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto}
+textarea,input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{resize:vertical;min-height:110px;flex:none}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn.ghost{background:var(--brand2);color:var(--brand)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.row>*{flex:0 0 auto}.row .grow{flex:1}
+.chat{flex:1;min-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:12px;max-width:min(88%,900px);word-wrap:break-word}
+.msg.u{background:var(--brand);color:#fff;align-self:flex-end}.msg.a{background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}.out:empty{display:none}
+.out ul{margin:6px 0;padding-left:20px}.out p{margin:6px 0}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:var(--card)}
+.q h3{font-size:15px;margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;border-radius:9px;margin-top:6px;cursor:pointer;font:inherit}
+.opt:hover:not(:disabled){border-color:var(--brand)}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.exp{margin-top:8px;color:var(--mute);font-size:14px}.score{font-weight:700;margin-top:14px}
+.err{color:var(--bad);margin-top:10px}.ctx{flex:none;font-size:13px;color:var(--mute);margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><span class="logo">🎓</span><h1>StudyBuddy</h1><small id="status">Connecting to AI…</small></header>
+<div class="wrap">
+<aside class="card">
+  <h2>📚 Study materials</h2>
+  <div class="drop" id="drop">Drop files here or tap to upload<br><small>.txt, .md, .csv, .json</small></div>
+  <input type="file" id="file" multiple accept=".txt,.md,.csv,.json,.text,text/*" hidden>
+  <div id="mats"></div>
+  <p class="hint">Tick the materials you want the assistant to use. You can also paste text in any tool.</p>
+  <button class="btn ghost" id="paste" style="margin-top:8px;width:100%">+ Paste notes as material</button>
+</aside>
+<main class="card">
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-t="ask">💬 Ask</button>
+    <button class="tab" data-t="sum">📝 Summarize</button>
+    <button class="tab" data-t="mcq">✅ MCQs</button>
+  </div>
+  <div class="ctx" id="ctx"></div>
+
+  <section class="pane on" id="ask">
+    <div class="chat" id="chat"><div class="msg a">Hi! Ask me anything about your studies. I’ll use any ticked materials as context.</div></div>
+    <div class="row"><input class="grow" type="text" id="q" placeholder="e.g. Explain photosynthesis simply"><button class="btn" id="send">Ask</button></div>
+  </section>
+
+  <section class="pane" id="sum">
+    <textarea id="sumIn" placeholder="Paste notes here, or tick a material on the left…"></textarea>
+    <div class="row"><select id="sumStyle" style="width:auto"><option value="concise bullet points">Bullet points</option><option value="a short paragraph">Short paragraph</option><option value="key terms with definitions">Key terms</option><option value="a one-page revision sheet with headings">Revision sheet</option></select>
+    <button class="btn" id="sumGo">Summarize</button></div>
+    <div class="out" id="sumOut"></div>
+  </section>
+
+  <section class="pane" id="mcq">
+    <input type="text" id="topic" placeholder="Topic (optional if materials are ticked or notes pasted below)">
+    <textarea id="mcqIn" style="min-height:70px;margin-top:8px" placeholder="Optional: paste notes to quiz yourself on…"></textarea>
+    <div class="row"><label>Questions <input type="number" id="n" value="5" min="1" max="15" style="width:70px"></label>
+    <select id="diff" style="width:auto"><option>easy</option><option selected>medium</option><option>hard</option></select>
+    <button class="btn" id="mcqGo">Generate quiz</button></div>
+    <div id="quiz"></div>
+  </section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function md(t){const L=esc(t).split("\n");let h="",ul=false;
+ for(let l of L){l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`(.+?)`/g,"<code>$1</code>");
+  const m=l.match(/^\s*[-*•]\s+(.*)/),hd=l.match(/^#{1,4}\s+(.*)/);
+  if(m){if(!ul){h+="<ul>";ul=true}h+="<li>"+m[1]+"</li>";continue}
+  if(ul){h+="</ul>";ul=false}
+  h+=hd?"<p><b>"+hd[1]+"</b></p>":(l.trim()?"<p>"+l+"</p>":"")}
+ return h+(ul?"</ul>":"")}
+let S=null,mats=[],hist=[];
+try{mats=JSON.parse(localStorage.getItem("sb_mats")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("sb_mats",JSON.stringify(mats))}catch(e){}};
+function renderMats(){const el=$("#mats");el.textContent="";
+ mats.forEach(m=>{const d=document.createElement("div");d.className="mat";
+  const c=document.createElement("input");c.type="checkbox";c.checked=!!m.on;c.onchange=()=>{m.on=c.checked;save();ctx()};
+  const s=document.createElement("span");s.textContent="📄 "+m.name;s.title=m.name;
+  const x=document.createElement("button");x.textContent="✕";x.title="Remove";x.onclick=()=>{mats=mats.filter(k=>k!==m);save();renderMats();ctx()};
+  d.append(c,s,x);el.append(d)});ctx()}
+function material(){return mats.filter(m=>m.on).map(m=>"### "+m.name+"\n"+m.text).join("\n\n").slice(0,40000)}
+function ctx(){const n=mats.filter(m=>m.on).length;$("#ctx").textContent=n?"Using "+n+" selected material"+(n>1?"s":"")+" as context.":"No materials selected."}
+function addMat(name,text){mats.push({name,text,on:true});save();renderMats()}
+async function readFiles(fs){for(const f of fs){try{addMat(f.name,await f.text())}catch(e){alert("Couldn’t read "+f.name)}}}
+$("#drop").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{readFiles([...e.target.files]);e.target.value=""};
+["dragover","dragenter"].forEach(v=>$("#drop").addEventListener(v,e=>{e.preventDefault();$("#drop").classList.add("over")}));
+["dragleave","drop"].forEach(v=>$("#drop").addEventListener(v,e=>{e.preventDefault();$("#drop").classList.remove("over")}));
+$("#drop").addEventListener("drop",e=>readFiles([...e.dataTransfer.files]));
+$("#paste").onclick=()=>{const t=prompt?null:null;$("#sum").scrollIntoView&&0;const name="Pasted notes "+(mats.length+1);const v=$("#sumIn").value.trim();
+ if(v){addMat(name,v);$("#sumIn").value="";}else{document.querySelector('[data-t="sum"]').click();$("#sumIn").focus();$("#sumIn").placeholder="Paste your notes here, then tap “Paste notes as material” again to save them."}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t))});
+
+S=async(prompt,opts)=>{
+ const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+ if(!r.ok){const e=new Error("request failed");e.code=r.status===429?"rate_limited":"error";throw e}
+ const d=await r.json();if(opts&&opts.onText)opts.onText({text:d.text});return{text:d.text}};
+S.json=async p=>JSON.parse((await S(p)).text.replace(/```json|```/g,"").trim());
+$("#status").textContent="AI ready";
+
+function fail(el,e){const d=document.createElement("div");d.className="err";
+ d.textContent=e&&e.code==="not_granted"?"Permission to use the AI was declined.":e&&e.code==="rate_limited"?"Too many requests—please wait a moment.":"Something went wrong. Please try again.";el.append(d)}
+
+async function ask(){const q=$("#q").value.trim();if(!q||!S)return;$("#q").value="";
+ const chat=$("#chat"),u=document.createElement("div");u.className="msg u";u.textContent=q;chat.append(u);
+ const a=document.createElement("div");a.className="msg a";a.textContent="Thinking…";chat.append(a);chat.scrollTop=1e9;
+ $("#send").disabled=true;
+ const m=material(),h=hist.slice(-8).map(x=>(x.r==="u"?"Student: ":"Tutor: ")+x.t).join("\n");
+ const prompt="You are StudyBuddy, a friendly, accurate tutor for students. Explain clearly, use short paragraphs or bullets, give a small example when helpful, and say so if unsure. Use **bold** for key terms."+(m?"\n\nStudy materials (prefer these when relevant):\n"+m:"")+(h?"\n\nConversation so far:\n"+h:"")+"\n\nStudent question: "+q;
+ try{const r=await S(prompt,{cache:false,onText:({text})=>{a.innerHTML=md(text);chat.scrollTop=1e9}});
+  a.innerHTML=md(r.text);hist.push({r:"u",t:q},{r:"a",t:r.text})}catch(e){a.textContent="";fail(a,e)}
+ $("#send").disabled=false;$("#q").focus()}
+$("#send").onclick=ask;$("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+
+$("#sumGo").onclick=async()=>{const o=$("#sumOut"),src=($("#sumIn").value.trim()||material());
+ if(!src){o.innerHTML="<p>Paste some notes or tick a material first.</p>";return}
+ o.textContent="Summarizing…";$("#sumGo").disabled=true;
+ try{const r=await S("Summarize the following study notes as "+$("#sumStyle").value+". Keep every important fact, term and formula; drop filler. Use **bold** for key terms.\n\nNOTES:\n"+src.slice(0,40000),{onText:({text})=>{o.innerHTML=md(text)}});o.innerHTML=md(r.text)}
+ catch(e){o.textContent="";fail(o,e)}$("#sumGo").disabled=false};
+
+$("#mcqGo").onclick=async()=>{const qz=$("#quiz"),src=($("#mcqIn").value.trim()||material()),t=$("#topic").value.trim();
+ if(!src&&!t){qz.innerHTML="<p class='hint'>Enter a topic, paste notes, or tick a material.</p>";return}
+ const n=Math.max(1,Math.min(15,+$("#n").value||5));qz.textContent="Generating quiz…";$("#mcqGo").disabled=true;
+ const p="Create "+n+" "+$("#diff").value+" multiple-choice questions for a student"+(t?" on the topic: "+t:"")+(src?", based on this material:\n"+src.slice(0,40000):"")+
+ "\n\nReturn ONLY a JSON array. Each item: {\"q\":string,\"options\":[4 strings without letter prefixes],\"answer\":index 0-3,\"explanation\":string}. One clearly correct answer, plausible distractors, vary the correct position.";
+ try{const arr=await S.json(p);renderQuiz(Array.isArray(arr)?arr:arr.questions)}catch(e){qz.textContent="";fail(qz,e)}$("#mcqGo").disabled=false};
+
+function renderQuiz(qs){const qz=$("#quiz");qz.textContent="";let done=0,right=0;
+ const sc=document.createElement("div");sc.className="score";
+ (qs||[]).forEach((it,i)=>{const b=document.createElement("div");b.className="q";
+  const h=document.createElement("h3");h.textContent=(i+1)+". "+it.q;b.append(h);
+  const ex=document.createElement("div");ex.className="exp";ex.hidden=true;ex.textContent="💡 "+(it.explanation||"");
+  const bs=[];(it.options||[]).forEach((o,j)=>{const x=document.createElement("button");x.className="opt";x.textContent=String.fromCharCode(65+j)+". "+o;
+   x.onclick=()=>{bs.forEach(y=>y.disabled=true);bs[it.answer].classList.add("ok");if(j!==it.answer)x.classList.add("bad");else right++;
+    ex.hidden=false;done++;if(done===qs.length)sc.textContent="🎉 Score: "+right+" / "+qs.length};bs.push(x);b.append(x)});
+  b.append(ex);qz.append(b)});
+ if(!qs||!qs.length)qz.textContent="Couldn’t build a quiz. Try again.";else qz.append(sc)}
+renderMats();
+</script>
+</body>
+</html>
