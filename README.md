@@ -1,4 +1,4 @@
-# Smart Study
+# Smart Studyy
 
 1. Install Node.js 18 or newer.
 2. In this folder run: npm install
